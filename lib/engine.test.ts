@@ -26,6 +26,23 @@ describe("在/再", () => {
   it("再也不", () => { expect(has("我在也不想去了。", "在", "再")).toBe(true); });
   it("他在家 (地點)", () => { expect(has("他再家等我。", "再", "在")).toBe(true); });
   it("等一下再說", () => { expect(has("等一下在說吧。", "在", "再")).toBe(true); });
+  it("明天再約 (約是動詞)", () => { expect(has("明天我們在約個時間見面吧。", "在", "再")).toBe(true); });
+  it("忙完再傳訊息 (雙字動詞詞組)", () => { expect(has("等忙完手邊的工作，在傳訊息給你。", "在", "再")).toBe(true); });
+  it("明天再打電話", () => { expect(has("我明天在打電話給你。", "在", "再")).toBe(true); });
+  it("再看一次 (重複動作)", () => { expect(has("這一段他在看一次。", "在", "再")).toBe(true); });
+  it("在捷運站 (擴充地點)", () => { expect(has("我們約再捷運站出口碰面。", "再", "在")).toBe(true); });
+  it("進行中不誤判：正在看書", () => { expect(analyzeText("他正在看書。")).toHaveLength(0); });
+  it("進行中不誤判：現在在吃飯", () => { expect(analyzeText("她現在在吃飯。")).toHaveLength(0); });
+  it("正確地點不誤判：在公司加班", () => { expect(analyzeText("我現在人還在公司加班。")).toHaveLength(0); });
+  it("回歸：截圖原句只抓在約一處，其餘正確用法不誤報", () => {
+    const t = "明天我們在約個時間見面吧，我現在人還在公司加班，等忙完手邊的工作，再傳訊息跟你確認地點，到時候我們就約在捷運站出口碰面。";
+    const r = analyzeText(t);
+    expect(r).toHaveLength(1);
+    expect(r[0].original).toBe("在");
+    expect(r[0].suggested).toBe("再");
+    expect(r[0].index).toBe(4);
+    expect(fix(t)).toContain("明天我們再約個時間");
+  });
 });
 
 describe("做/作 與套用修正", () => {
